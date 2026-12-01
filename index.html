@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LOBO SALON | Gestão do Salão</title>
+<style>
+:root{--lav:#b79bdc;--lav-dark:#8063aa;--lav-light:#f3edfb;--ink:#352b40;--muted:#81758c;--white:#fff;--line:#e9e0f1;--danger:#c65b72;--shadow:0 12px 35px rgba(83,55,110,.09)}
+*{box-sizing:border-box}body{margin:0;background:#faf8fc;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{background:linear-gradient(115deg,#9e80c7,#c6afe5);color:white;padding:28px clamp(20px,5vw,64px);display:flex;align-items:center;justify-content:space-between;gap:20px}
+.brand{display:flex;align-items:center;gap:14px}.logo{width:48px;height:48px;border-radius:16px;background:#ffffff30;display:grid;place-items:center;font-size:26px}.brand h1{margin:0;font-family:Georgia,serif;font-size:27px;font-weight:600;letter-spacing:.3px}.brand p{margin:3px 0 0;color:#f6efff;font-size:13px}
+.header-right{display:flex;align-items:center;gap:16px}.header-note{font-size:13px;color:#f5edff;text-align:right}
+.logout{background:#ffffff30;color:white}
+main{max-width:1180px;margin:34px auto;padding:0 22px 50px}
+.welcome{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:24px}.welcome h2{font-family:Georgia,serif;font-weight:500;font-size:30px;margin:0 0 6px}.welcome p{margin:0;color:var(--muted);font-size:14px}
+.welcome-actions{display:flex;gap:10px;flex-wrap:wrap}
+button{border:0;border-radius:11px;padding:11px 16px;font-weight:650;font-size:13px;cursor:pointer;transition:.18s}button:hover{transform:translateY(-1px);filter:brightness(.98)}button:disabled{opacity:.6;cursor:not-allowed;transform:none}
+.primary{background:var(--lav-dark);color:white;box-shadow:0 5px 14px #8063aa30}.soft{background:var(--lav-light);color:var(--lav-dark)}.danger{background:#fff0f2;color:var(--danger)}.small{padding:8px 11px;font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:22px}.stat{background:white;border:1px solid var(--line);border-radius:17px;padding:18px 20px;box-shadow:var(--shadow)}.stat span{font-size:12px;color:var(--muted)}.stat strong{display:block;font-size:27px;margin-top:7px;font-weight:650}
+.panel{background:white;border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}.toolbar{padding:18px 20px;display:flex;align-items:center;justify-content:space-between;gap:14px;border-bottom:1px solid var(--line)}.toolbar h3{margin:0;font-size:16px}.search{width:min(300px,100%);border:1px solid var(--line);background:#fcfaff;border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;outline:none}.search:focus,input:focus,select:focus,textarea:focus{border-color:var(--lav);box-shadow:0 0 0 3px #b79bdc25;outline:none}
+.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:720px}th,td{text-align:left;padding:15px 20px;border-bottom:1px solid #f0ebf4;font-size:13px}th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.7px;background:#fdfbff}td strong{font-weight:650}.sub{display:block;color:var(--muted);font-size:11px;margin-top:3px}.status{display:inline-block;border-radius:30px;padding:5px 9px;font-size:11px;font-weight:650;background:#f2ebfb;color:#7956a2}.status.confirmado{background:#eaf6ef;color:#45805b}.status.concluído{background:#edf0fa;color:#6574a5}.status.cancelado{background:#fff0f2;color:#bd5a70}.actions{display:flex;gap:6px}.empty{text-align:center;padding:48px 20px;color:var(--muted)}.empty b{display:block;color:var(--ink);margin-bottom:5px}
+footer{text-align:center;color:#a095aa;font-size:12px;padding:25px}
+.modal-backdrop{position:fixed;inset:0;background:#261c3190;display:none;align-items:center;justify-content:center;padding:18px;z-index:5}.modal-backdrop.show{display:flex}.modal{background:white;width:min(560px,100%);border-radius:20px;padding:24px;max-height:92vh;overflow:auto;box-shadow:0 25px 70px #24163340}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}.modal-head h3{margin:0;font-family:Georgia,serif;font-size:24px;font-weight:500}.close{background:#f4eff9;color:var(--ink);font-size:19px;padding:5px 10px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:6px}.field.full{grid-column:1/-1}label{font-size:12px;font-weight:650;color:#655772}input,select,textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#fdfbff;font:inherit;font-size:13px;color:var(--ink)}textarea{resize:vertical;min-height:75px}.form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:9px;margin-top:7px}.detail{display:grid;grid-template-columns:1fr 1fr;gap:16px}.detail div{padding:12px;background:#faf7fd;border-radius:12px}.detail span{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.detail strong{font-size:14px}.detail .full{grid-column:1/-1}
+/* Login */
+#loginScreen{position:fixed;inset:0;background:linear-gradient(115deg,#9e80c7,#c6afe5);display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+#loginScreen.show{display:flex}
+.login-card{background:white;width:min(400px,100%);border-radius:22px;padding:32px 28px;box-shadow:0 25px 70px #24163340}
+.login-card .logo{background:var(--lav-light);color:var(--lav-dark);margin:0 auto 14px}
+.login-card h2{font-family:Georgia,serif;font-weight:500;font-size:26px;text-align:center;margin:0 0 4px}
+.login-card p{text-align:center;color:var(--muted);font-size:13px;margin:0 0 22px}
+.login-card form{grid-template-columns:1fr}
+.login-card .primary{width:100%}
+.msg{font-size:12px;color:var(--danger);text-align:center;min-height:16px}
+#appRoot{display:none}#appRoot.show{display:block}
+@media(max-width:680px){header{align-items:flex-start}.header-note{display:none}.welcome{align-items:flex-start;flex-direction:column}.stats{grid-template-columns:1fr}.toolbar{align-items:stretch;flex-direction:column}.search{width:100%}form,.detail{grid-template-columns:1fr}.field.full,.form-actions,.detail .full{grid-column:1}}
+</style>
+</head>
+<body>
+
+<!-- TELA DE LOGIN -->
+<div id="loginScreen">
+  <div class="login-card">
+    <div class="logo">✿</div>
+    <h2>LOBO SALON</h2>
+    <p>Entre para acessar a gestão do salão</p>
+    <form id="loginForm">
+      <div class="field"><label for="loginEmail">E-mail</label><input id="loginEmail" type="email" required autocomplete="username" placeholder="seu@email.com"></div>
+      <div class="field"><label for="loginPassword">Senha</label><input id="loginPassword" type="password" required autocomplete="current-password" placeholder="••••••••"></div>
+      <div class="msg" id="loginMsg"></div>
+      <button class="primary" type="submit" id="loginBtn">Entrar</button>
+    </form>
+  </div>
+</div>
+
+<!-- APLICAÇÃO -->
+<div id="appRoot">
+<header>
+  <div class="brand"><div class="logo">✿</div><div><h1>LOBO SALON</h1><p>Beleza, cuidado e bem-estar</p></div></div>
+  <div class="header-right">
+    <div class="header-note">PAINEL DE GESTÃO<br>Seu salão organizado em um só lugar</div>
+    <button class="logout small" onclick="logout()">Sair</button>
+  </div>
+</header>
+<main>
+  <section class="welcome">
+    <div><h2>Olá! Seja bem-vinda 🌷</h2><p>Gerencie os agendamentos e acompanhe os atendimentos do seu salão.</p></div>
+    <div class="welcome-actions">
+      <button class="soft" id="importBtn" style="display:none" onclick="importLocal()">⬆ Importar dados antigos</button>
+      <button class="primary" onclick="openCreate()">＋ Novo agendamento</button>
+    </div>
+  </section>
+  <section class="stats">
+    <div class="stat"><span>Agendamentos cadastrados</span><strong id="total">0</strong></div>
+    <div class="stat"><span>Confirmados</span><strong id="confirmed">0</strong></div>
+    <div class="stat"><span>Atendimentos concluídos</span><strong id="done">0</strong></div>
+  </section>
+  <section class="panel">
+    <div class="toolbar"><h3>Agenda do salão</h3><input class="search" id="search" placeholder="Buscar cliente ou serviço..." oninput="render()"></div>
+    <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Serviço</th><th>Data e horário</th><th>Valor</th><th>Status</th><th>Ações</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="empty" id="empty"><b>Nenhum agendamento por aqui</b>Cadastre o primeiro atendimento para começar.</div>
+  </section>
+</main>
+<footer>LOBO SALON • Sistema de gestão do salão</footer>
+</div>
+
+<div class="modal-backdrop" id="formModal" role="dialog" aria-modal="true">
+ <div class="modal">
+  <div class="modal-head"><h3 id="formTitle">Novo agendamento</h3><button class="close" onclick="closeModal('formModal')" aria-label="Fechar">×</button></div>
+  <form id="appointmentForm">
+   <div class="field"><label for="client">Nome da cliente *</label><input id="client" required placeholder="Ex.: Ana Souza"></div>
+   <div class="field"><label for="phone">Telefone</label><input id="phone" placeholder="(00) 00000-0000"></div>
+   <div class="field"><label for="service">Serviço *</label><select id="service" required><option value="">Selecione</option><option>Corte</option><option>Escova</option><option>Coloração</option><option>Manicure</option><option>Pedicure</option><option>Design de sobrancelhas</option><option>Hidratação</option><option>Outro</option></select></div>
+   <div class="field"><label for="price">Valor (R$)</label><input id="price" type="number" min="0" step="0.01" placeholder="0,00"></div>
+   <div class="field"><label for="date">Data *</label><input id="date" type="date" required></div>
+   <div class="field"><label for="time">Horário *</label><input id="time" type="time" required></div>
+   <div class="field full"><label for="status">Status</label><select id="status"><option>Confirmado</option><option>Concluído</option><option>Cancelado</option></select></div>
+   <div class="field full"><label for="notes">Observações</label><textarea id="notes" placeholder="Informações adicionais sobre o atendimento..."></textarea></div>
+   <div class="form-actions"><button type="button" class="soft" onclick="closeModal('formModal')">Cancelar</button><button class="primary" type="submit" id="saveBtn">Salvar agendamento</button></div>
+  </form>
+ </div>
+</div>
+<div class="modal-backdrop" id="viewModal" role="dialog" aria-modal="true">
+ <div class="modal"><div class="modal-head"><h3>Detalhes do agendamento</h3><button class="close" onclick="closeModal('viewModal')">×</button></div><div class="detail" id="details"></div><div class="form-actions" style="margin-top:18px"><button class="soft" onclick="closeModal('viewModal')">Fechar</button></div></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ====== CONFIGURAÇÃO: cole aqui os dados do seu projeto Supabase ====== */
+const SUPABASE_URL = 'Chttps://byvinvqrchozdadmlmgp.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_7dkxa3BRNOVo_XlPyn_JJg_VfqB2bTJ';
+/* ====================================================================== */
+
+const LOCAL_KEY = 'lavanda_agendamentos_v1';
+const $ = id => document.getElementById(id);
+const money = v => Number(v || 0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+const dateBR = v => v ? new Date(v + 'T12:00:00').toLocaleDateString('pt-BR') : '—';
+const hhmm = t => t ? String(t).slice(0, 5) : '';
+function escapeHTML(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+const configured = !SUPABASE_URL.startsWith('COLE_') && !SUPABASE_ANON_KEY.startsWith('COLE_');
+const db = configured ? supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+let appointments = [];
+let editingId = null;
+
+/* ---------- Tela de login / sessão ---------- */
+function showLogin(msg){
+  $('appRoot').classList.remove('show');
+  $('loginScreen').classList.add('show');
+  $('loginMsg').textContent = msg || '';
+}
+function showApp(){
+  $('loginScreen').classList.remove('show');
+  $('appRoot').classList.add('show');
+}
+
+$('loginForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (!configured) return showLogin('Configure a URL e a chave do Supabase no início do script.');
+  $('loginBtn').disabled = true;
+  $('loginMsg').textContent = '';
+  const { error } = await db.auth.signInWithPassword({
+    email: $('loginEmail').value.trim(),
+    password: $('loginPassword').value
+  });
+  $('loginBtn').disabled = false;
+  if (error) return $('loginMsg').textContent = 'E-mail ou senha inválidos.';
+  $('loginPassword').value = '';
+  showApp();
+  await load();
+});
+
+async function logout(){
+  await db.auth.signOut();
+  appointments = [];
+  render();
+  showLogin();
+}
+
+/* ---------- Dados ---------- */
+async function load(){
+  const { data, error } = await db.from('appointments').select('*');
+  if (error) return alert('Erro ao carregar: ' + error.message);
+  appointments = data || [];
+  render();
+  checkLocalData();
+}
+
+function render(){
+  const q = $('search').value.toLocaleLowerCase('pt-BR');
+  const filtered = appointments
+    .filter(a => (a.client + ' ' + a.service).toLocaleLowerCase('pt-BR').includes(q))
+    .sort((a,b) => (a.date + a.time).localeCompare(b.date + b.time));
+  $('rows').innerHTML = filtered.map(a => `<tr>
+ <td><strong>${escapeHTML(a.client)}</strong><span class="sub">${escapeHTML(a.phone||'Sem telefone')}</span></td>
+ <td>${escapeHTML(a.service)}</td><td>${dateBR(a.date)}<span class="sub">${escapeHTML(hhmm(a.time))}</span></td>
+ <td>${money(a.price)}</td><td><span class="status ${a.status.toLocaleLowerCase('pt-BR')}">${escapeHTML(a.status)}</span></td>
+ <td><div class="actions"><button class="soft small" onclick="viewItem('${a.id}')">Ver</button><button class="soft small" onclick="editItem('${a.id}')">Editar</button><button class="danger small" onclick="deleteItem('${a.id}')">Excluir</button></div></td></tr>`).join('');
+  $('empty').style.display = filtered.length ? 'none' : 'block';
+  $('total').textContent = appointments.length;
+  $('confirmed').textContent = appointments.filter(a => a.status === 'Confirmado').length;
+  $('done').textContent = appointments.filter(a => a.status === 'Concluído').length;
+}
+
+function openCreate(){editingId=null;$('appointmentForm').reset();$('formTitle').textContent='Novo agendamento';$('formModal').classList.add('show')}
+function closeModal(id){$(id).classList.remove('show')}
+
+function editItem(id){
+  const a = appointments.find(x => x.id === id); if(!a) return;
+  editingId = id;
+  for (const k of ['client','phone','service','price','date','status','notes']) $(k).value = a[k] ?? '';
+  $('time').value = hhmm(a.time);
+  $('formTitle').textContent = 'Editar agendamento';
+  $('formModal').classList.add('show');
+}
+
+function viewItem(id){
+  const a = appointments.find(x => x.id === id); if(!a) return;
+  const fields = [['Cliente',a.client],['Telefone',a.phone||'Não informado'],['Serviço',a.service],['Valor',money(a.price)],['Data',dateBR(a.date)],['Horário',hhmm(a.time)],['Status',a.status],['Observações',a.notes||'Nenhuma']];
+  $('details').innerHTML = fields.map(([k,v],i) => `<div class="${i===7?'full':''}"><span>${k}</span><strong>${escapeHTML(v)}</strong></div>`).join('');
+  $('viewModal').classList.add('show');
+}
+
+async function deleteItem(id){
+  const a = appointments.find(x => x.id === id);
+  if (a && confirm(`Deseja excluir o agendamento de ${a.client}? Esta ação não pode ser desfeita.`)) {
+    const { error } = await db.from('appointments').delete().eq('id', id);
+    if (error) return alert('Erro ao excluir: ' + error.message);
+    await load();
+  }
+}
+
+$('appointmentForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const item = {
+    client: $('client').value.trim(),
+    phone: $('phone').value.trim() || null,
+    service: $('service').value,
+    price: Number($('price').value || 0),
+    date: $('date').value,
+    time: $('time').value,
+    status: $('status').value,
+    notes: $('notes').value.trim() || null
+  };
+  $('saveBtn').disabled = true;
+  const { error } = editingId
+    ? await db.from('appointments').update(item).eq('id', editingId)
+    : await db.from('appointments').insert(item);
+  $('saveBtn').disabled = false;
+  if (error) return alert('Erro ao salvar: ' + error.message);
+  closeModal('formModal');
+  await load();
+});
+
+/* ---------- Importar dados antigos do localStorage ---------- */
+function getLocalData(){
+  try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); } catch { return []; }
+}
+function checkLocalData(){
+  $('importBtn').style.display = getLocalData().length ? 'inline-block' : 'none';
+}
+async function importLocal(){
+  const old = getLocalData();
+  if (!old.length) return;
+  if (!confirm(`Importar ${old.length} agendamento(s) salvos neste navegador para o banco de dados?`)) return;
+  const rows = old.map(a => ({
+    client: a.client,
+    phone: a.phone || null,
+    service: a.service,
+    price: Number(a.price || 0),
+    date: a.date,
+    time: a.time,
+    status: a.status || 'Confirmado',
+    notes: a.notes || null
+  }));
+  const { error } = await db.from('appointments').insert(rows);
+  if (error) return alert('Erro ao importar: ' + error.message);
+  localStorage.removeItem(LOCAL_KEY);
+  alert('Importação concluída!');
+  await load();
+}
+
+/* ---------- Fechar modais clicando fora ---------- */
+document.querySelectorAll('.modal-backdrop').forEach(m => m.addEventListener('click', e => { if (e.target === m) m.classList.remove('show') }));
+
+/* ---------- Início ---------- */
+(async function init(){
+  if (!configured) return showLogin('Configure SUPABASE_URL e SUPABASE_ANON_KEY no início do script.');
+  const { data } = await db.auth.getSession();
+  if (data.session) { showApp(); await load(); }
+  else showLogin();
+})();
+</script>
+</body>
+</html>
